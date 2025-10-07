@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATM Banking Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    rel="stylesheet"
+  />
+
+  <style>
+    .screen-section {
+      display: none;
+    }
+    .screen-section.active {
+      display: block;
+    }
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      border: 2px solid #fff;
+    }
+    .pin-dot.filled {
+      background-color: #fff;
+    }
+    .result.success {
+      color: #22c55e;
+    }
+    .result.error {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+
+  <!-- LOGIN SCREEN -->
+  <section id="login-screen" class="screen-section active text-center space-y-6">
+    <h1 class="text-3xl font-bold mb-4">ATM Login</h1>
+    <form id="login-form" class="flex flex-col space-y-4 items-center">
+      <input
+        type="text"
+        id="account-number"
+        placeholder="Account Number"
+        class="p-2 rounded bg-gray-800 border border-gray-700 text-center"
+        required
+      />
+
+      <div class="flex space-x-2">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <input type="hidden" id="pin" maxlength="4" />
+
+      <div class="grid grid-cols-3 gap-2 mt-4">
+        <button type="button" data-value="1" class="pin-button bg-gray-700 p-3 rounded">1</button>
+        <button type="button" data-value="2" class="pin-button bg-gray-700 p-3 rounded">2</button>
+        <button type="button" data-value="3" class="pin-button bg-gray-700 p-3 rounded">3</button>
+        <button type="button" data-value="4" class="pin-button bg-gray-700 p-3 rounded">4</button>
+        <button type="button" data-value="5" class="pin-button bg-gray-700 p-3 rounded">5</button>
+        <button type="button" data-value="6" class="pin-button bg-gray-700 p-3 rounded">6</button>
+        <button type="button" data-value="7" class="pin-button bg-gray-700 p-3 rounded">7</button>
+        <button type="button" data-value="8" class="pin-button bg-gray-700 p-3 rounded">8</button>
+        <button type="button" data-value="9" class="pin-button bg-gray-700 p-3 rounded">9</button>
+        <button type="button" id="clear-pin" class="bg-red-600 p-3 rounded">C</button>
+        <button type="button" data-value="0" class="pin-button bg-gray-700 p-3 rounded">0</button>
+        <button type="button" id="backspace" class="bg-yellow-500 p-3 rounded">
+          <i class="fa-solid fa-delete-left"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="mt-4 bg-blue-600 px-6 py-2 rounded font-semibold">
+        LOGIN
+      </button>
+      <p id="login-result" class="mt-2 text-sm"></p>
+    </form>
+  </section>
+
+  <!-- MENU SCREEN -->
+  <section id="menu-screen" class="screen-section text-center space-y-6">
+    <h2 class="text-2xl font-bold">Welcome, <span id="welcome-name"></span></h2>
+    <div class="flex flex-col space-y-3">
+      <button id="balance-button" class="bg-blue-600 py-2 rounded">Check Balance</button>
+      <button id="withdraw-button" class="bg-green-600 py-2 rounded">Withdraw</button>
+      <button id="transfer-button" class="bg-yellow-500 py-2 rounded">Transfer</button>
+      <button id="history-button" class="bg-gray-600 py-2 rounded">Transaction History</button>
+      <button id="logout-button" class="bg-red-600 py-2 rounded">Logout</button>
+    </div>
+  </section>
+
+  <!-- BALANCE SCREEN -->
+  <section id="balance-screen" class="screen-section text-center space-y-4">
+    <h2 class="text-xl font-bold">Account Balance</h2>
+    <p><strong>Holder:</strong> <span id="balance-account-holder"></span></p>
+    <p><strong>Number:</strong> <span id="balance-account-number"></span></p>
+    <p><strong>Type:</strong> <span id="balance-account-type"></span></p>
+    <p class="text-2xl font-bold"><span id="balance-amount"></span></p>
+    <button id="balance-back-button" class="bg-gray-700 py-2 px-6 rounded">Back</button>
+  </section>
+
+  <!-- WITHDRAW SCREEN -->
+  <section id="withdraw-screen" class="screen-section text-center space-y-4">
+    <h2 class="text-xl font-bold">Withdraw Funds</h2>
+    <div class="grid grid-cols-3 gap-3">
+      <button data-amount="50" class="amount-button bg-gray-700 p-2 rounded">$50</button>
+      <button data-amount="100" class="amount-button bg-gray-700 p-2 rounded">$100</button>
+      <button data-amount="200" class="amount-button bg-gray-700 p-2 rounded">$200</button>
+    </div>
+    <input
+      type="number"
+      id="custom-amount"
+      placeholder="Custom amount"
+      class="w-1/2 p-2 bg-gray-800 border border-gray-700 text-center"
+    />
+    <button id="withdraw-confirm-button" class="bg-green-600 px-6 py-2 rounded">Confirm</button>
+    <p id="withdraw-result" class="mt-2 text-sm"></p>
+    <button id="withdraw-back-button" class="bg-gray-700 py-2 px-6 rounded">Back</button>
+  </section>
+
+  <!-- TRANSFER SCREEN -->
+  <section id="transfer-screen" class="screen-section text-center space-y-4">
+    <h2 class="text-xl font-bold">Transfer Funds</h2>
+    <input
+      type="text"
+      id="recipient-account"
+      placeholder="Recipient Account Number"
+      class="w-1/2 p-2 bg-gray-800 border border-gray-700 text-center"
+    />
+    <input
+      type="number"
+      id="transfer-amount"
+      placeholder="Amount"
+      class="w-1/2 p-2 bg-gray-800 border border-gray-700 text-center"
+    />
+    <button id="transfer-confirm-button" class="bg-yellow-500 px-6 py-2 rounded font-semibold">
+      Send
+    </button>
+    <p id="transfer-result" class="text-sm mt-2"></p>
+    <button id="transfer-back-button" class="bg-gray-700 py-2 px-6 rounded">Back</button>
+  </section>
+
+  <!-- HISTORY SCREEN -->
+  <section id="history-screen" class="screen-section text-center space-y-4">
+    <h2 class="text-xl font-bold">Transaction History</h2>
+    <p><strong>Holder:</strong> <span id="history-account-holder"></span></p>
+    <p><strong>Account #:</strong> <span id="history-account-number"></span></p>
+    <div id="transaction-list" class="space-y-2 max-h-64 overflow-y-auto bg-gray-800 p-4 rounded"></div>
+    <button id="history-back-button" class="bg-gray-700 py-2 px-6 rounded">Back</button>
+  </section>
+
+  <script src="index.js">
+  </script>
+</body>
+</html>
